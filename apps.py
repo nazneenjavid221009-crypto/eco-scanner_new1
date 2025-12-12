@@ -4,13 +4,31 @@ import random
 # ---------------- PAGE CONFIG ----------------
 st.set_page_config(page_title="EcoScanner Deluxe", page_icon="🌿", layout="centered")
 
-# ---------------- CSS ----------------
+# ---------------- PASTEL THEME CSS ----------------
 CSS = """
 <style>
-body {background: #f8fff4; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;}
-.big-title {font-size:40px;text-align:center;font-weight:700;margin-top:-10px;}
-.subtitle {text-align:center;color:#555;margin-top:-10px;margin-bottom:10px;}
-.mascot {text-align:center;font-size:70px;margin-top:-14px;}
+body {
+    background: #fff0f5;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+.big-title {
+    font-size:40px;
+    text-align:center;
+    font-weight:700;
+    margin-top:-10px;
+    color:#ff6f91;
+}
+.subtitle {
+    text-align:center;
+    color:#555;
+    margin-top:-10px;
+    margin-bottom:10px;
+}
+.mascot {
+    text-align:center;
+    font-size:70px;
+    margin-top:-14px;
+}
 @keyframes bounce {0%,20%,50%,80%,100% {transform:translateY(0);} 40% {transform:translateY(-10px);} 60% {transform:translateY(-6px);}}
 @keyframes wiggle {0%,100% {transform:rotate(0deg);} 25% {transform:rotate(10deg);} 75% {transform:rotate(-10deg);}}
 @keyframes hop {0%,20%,50%,80%,100% {transform:translateY(0);} 40% {transform:translateY(-15px);} 60% {transform:translateY(-10px);}}
@@ -19,16 +37,26 @@ body {background: #f8fff4; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, san
 .mascot.hop {animation: hop 1.5s infinite;}
 .achievement-badge {font-size:30px; animation: pop 0.7s; display:inline-block; margin:5px;}
 @keyframes pop {0% {transform: scale(0);} 70% {transform: scale(1.3);} 100% {transform: scale(1);}}
-.progress-container {height:22px;background:#e8f5e2;border-radius:14px;overflow:hidden;margin-top:10px;}
-.progress-bar {height:100%;background:#4CAF50;}
+.progress-container {height:22px;background:#ffe4e1;border-radius:14px;overflow:hidden;margin-top:10px;}
+.progress-bar {height:100%;background:#ff6f91;}
+.stButton>button {background-color:#ffd1dc; color:#fff; font-weight:bold; border-radius:12px; height:40px;}
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
 
 # ---------------- SESSION STATE ----------------
-for key in ['mode','achievements','leaderboard','quiz_index','quiz_score','sound_toggle']:
-    if key not in st.session_state:
-        st.session_state[key] = [] if key in ['achievements','leaderboard'] else 0 if key in ['quiz_index','quiz_score'] else True
+if 'mode' not in st.session_state:
+    st.session_state['mode'] = 'scanner'
+if 'achievements' not in st.session_state:
+    st.session_state['achievements'] = []
+if 'leaderboard' not in st.session_state:
+    st.session_state['leaderboard'] = []
+if 'quiz_index' not in st.session_state:
+    st.session_state['quiz_index'] = 0
+if 'quiz_score' not in st.session_state:
+    st.session_state['quiz_score'] = 0
+if 'music_played' not in st.session_state:
+    st.session_state['music_played'] = False
 
 # ---------------- MASCOT ----------------
 def mascot(animation='bounce'):
@@ -36,17 +64,16 @@ def mascot(animation='bounce'):
     st.markdown("<div class='big-title'>EcoScanner Deluxe</div>", unsafe_allow_html=True)
     st.markdown("<div class='subtitle'>Cute, interactive, mobile-friendly eco app!</div>", unsafe_allow_html=True)
 
-# ---------------- MUSIC ----------------
-music_files = {
-    'scanner':'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-    'quiz':'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
-    'challenge':'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3'
-}
-play_music = st.checkbox("🔊 Play background music", value=True)
-if play_music:
-    st.audio(music_files.get(st.session_state.get('mode','scanner')), format='audio/mp3', start_time=0)
+mascot()
 
-# ---------------- TABS ----------------
+# ---------------- BACKGROUND MUSIC ----------------
+music_url = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+if st.checkbox("🔊 Play background music", value=True):
+    if not st.session_state['music_played']:
+        st.audio(music_url, format='audio/mp3', start_time=0)
+        st.session_state['music_played'] = True
+
+# ---------------- APP TABS ----------------
 tabs = st.tabs(["Scanner","Quiz","Challenge","Achievements"])
 
 # ---------------- SCANNER MODE ----------------
@@ -105,7 +132,6 @@ with tabs[1]:
             else:
                 st.error(f"Wrong! Answer: {q['answer']}")
             st.session_state['quiz_index'] += 1
-            st.experimental_rerun()
     else:
         st.write(f"Quiz complete! Score: {st.session_state['quiz_score']}/{len(questions)}")
         if st.session_state['quiz_score'] == len(questions):
@@ -114,7 +140,6 @@ with tabs[1]:
         if st.button("Restart Quiz"):
             st.session_state['quiz_index'] = 0
             st.session_state['quiz_score'] = 0
-            st.experimental_rerun()
 
 # ---------------- CHALLENGE MODE ----------------
 with tabs[2]:
